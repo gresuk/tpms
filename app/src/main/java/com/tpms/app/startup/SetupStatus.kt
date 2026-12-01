@@ -1,5 +1,6 @@
 package com.tpms.app.startup
 
+import android.app.ActivityManager
 import android.content.Context
 import com.tpms.app.data.settings.SettingsStore
 import com.tpms.app.data.settings.TeyesChecklist
@@ -69,8 +70,22 @@ class SetupStatusProvider @Inject constructor(
     }
 
     fun isBatteryUnrestricted(context: Context): Boolean {
-        val pm = context.getSystemService(android.os.PowerManager::class.java) ?: return true
-        return pm.isIgnoringBatteryOptimizations(context.packageName)
+        // On some automotive ROMs PowerManager.isIgnoringBatteryOptimizations() does not
+        // reflect the per-app "Unrestricted" setting. Prefer Android's direct background
+        // restriction state; it is the condition that actually blocks jobs, alarms and FGS.
+        val backgroundRestricted = runCatching {
+            context.getSystemService(ActivityManager::class.java)?.isBackgroundRestricted
+        }.getOrNull()
+
+        val powerManager = context.getSystemService(android.os.PowerManager::class.java)
+        val ignoringOptimizations = runCatching {
+            powerManager?.isIgnoringBatteryOptimizations(context.packageName) ?: true
+        }.getOrDefault(true)
+
+        return BatteryRestrictionPolicy.isUnrestricted(
+            backgroundRestricted = backgroundRestricted,
+            ignoringBatteryOptimizations = ignoringOptimizations
+        )
     }
 
     fun areNotificationsEnabled(context: Context): Boolean {
