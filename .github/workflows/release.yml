@@ -61,7 +61,7 @@ jobs:
 
       - name: Build release APK
         run: >
-          ./gradlew :app:assembleRelease
+          ./gradlew :app:assembleStandardRelease :app:assembleDuduRelease
           -PversionName=${{ steps.version.outputs.version }}
           -PversionCode=${{ github.run_number }}
           --stacktrace
@@ -70,25 +70,27 @@ jobs:
         id: apk
         run: |
           VERSION="${{ steps.version.outputs.version }}"
-          RELEASE_DIR="app/build/outputs/apk/release"
           DIST_DIR="dist"
           mkdir -p "$DIST_DIR"
 
-          if [ -f "$RELEASE_DIR/app-release.apk" ]; then
-            SRC="$RELEASE_DIR/app-release.apk"
-            NAME="tpms_v${VERSION}.apk"
-          elif [ -f "$RELEASE_DIR/app-release-unsigned.apk" ]; then
-            SRC="$RELEASE_DIR/app-release-unsigned.apk"
-            NAME="tpms_v${VERSION}-unsigned.apk"
-          else
-            echo "Release APK not found" >&2
-            ls -la "$RELEASE_DIR" || true
-            exit 1
-          fi
-
-          DEST="$DIST_DIR/$NAME"
-          cp "$SRC" "$DEST"
-          echo "path=$DEST" >> "$GITHUB_OUTPUT"
+          for FLAVOR in standard dudu; do
+            RELEASE_DIR="app/build/outputs/apk/$FLAVOR/release"
+            if [ -f "$RELEASE_DIR/app-${FLAVOR}-release.apk" ]; then
+              SRC="$RELEASE_DIR/app-${FLAVOR}-release.apk"
+              SUFFIX=""
+            elif [ -f "$RELEASE_DIR/app-${FLAVOR}-release-unsigned.apk" ]; then
+              SRC="$RELEASE_DIR/app-${FLAVOR}-release-unsigned.apk"
+              SUFFIX="-unsigned"
+            else
+              echo "Release APK not found for $FLAVOR" >&2
+              ls -la "$RELEASE_DIR" || true
+              exit 1
+            fi
+            if [ "$FLAVOR" = "dudu" ]; then LABEL="dudu-extension"; else LABEL="standard"; fi
+            DEST="$DIST_DIR/tpms_v${VERSION}-${LABEL}${SUFFIX}.apk"
+            cp "$SRC" "$DEST"
+            echo "Prepared $DEST"
+          done
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -99,6 +101,6 @@ jobs:
           body: |
             ## Install
 
-            Download the APK below and install on your Android device (USB host + TPMS dongle required).
+            Install the **standard** APK for normal use. The **DUDU Extension** APK replaces the stock DUDU Extension package (`com.wow.carlauncher.widget`); uninstall the existing extension first if Android reports a signature conflict. Both variants require a USB host port and a supported TPMS dongle.
 
             See [README](https://github.com/${{ github.repository }}#install) for setup and Teyes-specific instructions.
