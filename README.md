@@ -140,3 +140,25 @@ MIT — see [LICENSE](LICENSE).
 Car model: ["Generic Sedan Car"](https://sketchfab.com/3d-models/generic-sedan-car-58c33766470d46e7b2aed542650494e5) by MMC Works, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); rendered images derived from it. Studio HDRI: "Studio Small 09" by Poly Haven (CC0).
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
+
+
+## DUDU Launcher (experimental)
+
+The `dudu` build variant exposes the Binder service expected by the stock DUDU Launcher:
+
+- Package: `com.wow.carlauncher.widget`
+- Service/action: `com.wow.carlauncher.widget.MainService`
+- Binder contract: `DuduBridgeInterface` / `DuduBridgeCallback`
+- TPMS messages: `202` (`S2C_TIRE_PRESSURE_INFO`) and `203` (`S2C_TIRE_PRESSURE_STATE`)
+
+It reads the same decoded wheel readings as TPMS Monitor and converts kPa to bar for the DUDU payload. The USB protocol and calibration pipeline remain shared.
+
+Build the DUDU Extension replacement:
+
+```bash
+./gradlew :app:assembleDuduDebug
+```
+
+**Installation note:** this variant uses the same Android package ID as DUDU Extension. It replaces that extension and is not designed to be installed beside it. If Android reports a signing-key conflict, uninstall the existing DUDU Extension first, then install this APK. Set the Launcher TPMS source to the DUDU extension.
+
+This integration is experimental and still needs an on-device check on a DUDU head unit; a successful CI build does not replace that Binder/Launcher test.
