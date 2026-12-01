@@ -1,7 +1,7 @@
 """Generates the alert signals in app/src/main/res/raw (wayfinder alerts 04): own sounds, no licence questions.
 
 alert_fault.wav     — three 2.3 kHz pulses (150 ms on, 100 ms off), the "Неисправность" signal.
-alert_attention.wav — a smooth, short two-note chime (880 Hz then 660 Hz), with gentle attack and fade-out to prevent clicks.
+alert_attention.wav — two quiet, short 2.3 kHz pulses (same proven speaker range as the fault signal), with soft fades.
 
 Run: python3 tools/alert_sounds/make_sounds.py
 """
@@ -66,5 +66,7 @@ for _ in range(3):
     fault += tone(2300, 150, 0.85, harmonics=((1, 0.8), (3, 0.2))) + silence(100)
 write("alert_fault.wav", fault)
 
-attention = chime(880, 260, 0.38, decay=2.2) + silence(55) + chime(660, 350, 0.36, decay=2.0)
+# Two quiet pulses at the same frequency as the proven fault signal. This avoids
+# the low two-note chime that some small automotive speakers reproduce harshly.
+attention = tone(2300, 105, 0.22, fade_ms=12) + silence(75) + tone(2300, 105, 0.22, fade_ms=12)
 write("alert_attention.wav", attention)
