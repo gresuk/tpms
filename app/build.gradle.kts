@@ -41,6 +41,20 @@ android {
         }
     }
 
+    flavorDimensions += "distribution"
+
+    productFlavors {
+        create("standard") {
+            dimension = "distribution"
+            applicationId = "com.tpms.app"
+        }
+        create("dudu") {
+            dimension = "distribution"
+            applicationId = "com.wow.carlauncher.widget"
+            versionNameSuffix = "-dudu"
+        }
+    }
+
     buildTypes {
         debug {
             isMinifyEnabled = false
@@ -68,6 +82,7 @@ android {
 
     buildFeatures {
         compose = true
+        aidl = true
     }
 }
 
