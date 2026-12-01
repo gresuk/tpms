@@ -3,6 +3,7 @@ name: DUDU Optimized APK
 on:
   push:
     branches:
+      - main
       - feature/dudu-launcher-verified
     paths:
       - 'app/**'
