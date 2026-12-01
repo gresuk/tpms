@@ -25,9 +25,8 @@ android {
         targetSdk = 35
         versionCode = project.findProperty("versionCode")?.toString()?.toIntOrNull() ?: 1
         versionName = project.findProperty("versionName")?.toString() ?: "1.1.4-dev"
-        // The app ships English and Russian only (res/xml/locales_config.xml): drop the libraries'
-        // other translations so a Chinese head unit does not show a half-translated mix.
-        resourceConfigurations += listOf("en", "ru")
+        // Keep only languages with complete app translations; avoids mixed-language library resources.
+        resourceConfigurations += listOf("uk", "en", "ru")
     }
 
     signingConfigs {
@@ -41,18 +40,36 @@ android {
         }
     }
 
+    flavorDimensions += "distribution"
+
+    productFlavors {
+        create("standard") {
+            dimension = "distribution"
+            applicationId = "com.tpms.app"
+        }
+        create("dudu") {
+            dimension = "distribution"
+            applicationId = "com.wow.carlauncher.widget"
+            versionNameSuffix = "-dudu"
+        }
+    }
+
     buildTypes {
         debug {
             isMinifyEnabled = false
         }
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            if (keystorePropertiesFile.exists()) {
-                signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (keystorePropertiesFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                // CI-only optimized builds remain installable with the generated debug key.
+                signingConfigs.getByName("debug")
             }
         }
     }
@@ -68,6 +85,7 @@ android {
 
     buildFeatures {
         compose = true
+        aidl = true
     }
 }
 

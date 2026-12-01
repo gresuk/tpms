@@ -4,12 +4,15 @@ on:
   push:
     tags:
       - 'v*'
+  # Allows a one-off release branch to create a beta release without a tag push.
+  create:
 
 permissions:
   contents: write
 
 jobs:
   release:
+    if: github.event_name == 'push' || (github.event_name == 'create' && github.event.ref_type == 'branch' && startsWith(github.event.ref, 'release/'))
     runs-on: ubuntu-latest
 
     steps:
@@ -30,12 +33,11 @@ jobs:
       - name: Install SDK components
         run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
 
-      - name: Extract version from tag
+      - name: Extract version from ref
         id: version
         run: |
-          TAG="${GITHUB_REF#refs/tags/}"
+          TAG="${GITHUB_REF##*/}"
           VERSION="${TAG#v}"
-          VERSION="${VERSION#.}"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
@@ -48,57 +50,63 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
-            printf '%s\n' \
-              "storeFile=release.keystore" \
-              "storePassword=${KEYSTORE_PASSWORD}" \
-              "keyAlias=${KEY_ALIAS}" \
-              "keyPassword=${KEY_PASSWORD}" \
-              > keystore.properties
+            cat > keystore.properties <<EOF
+          storeFile=release.keystore
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
             echo "Signing configured"
           else
-            echo "No signing secrets — building unsigned release APK"
+            echo "No signing secrets — using the CI debug signing key"
           fi
 
-      - name: Build release APK
+      - name: Build release APKs
         run: >
-          ./gradlew :app:assembleRelease
+          ./gradlew :app:assembleStandardRelease :app:assembleDuduRelease
           -PversionName=${{ steps.version.outputs.version }}
           -PversionCode=${{ github.run_number }}
           --stacktrace
 
-      - name: Prepare release APK
-        id: apk
+      - name: Prepare release APKs
         run: |
           VERSION="${{ steps.version.outputs.version }}"
-          RELEASE_DIR="app/build/outputs/apk/release"
-          DIST_DIR="dist"
-          mkdir -p "$DIST_DIR"
+          mkdir -p dist
 
-          if [ -f "$RELEASE_DIR/app-release.apk" ]; then
-            SRC="$RELEASE_DIR/app-release.apk"
-            NAME="tpms_v${VERSION}.apk"
-          elif [ -f "$RELEASE_DIR/app-release-unsigned.apk" ]; then
-            SRC="$RELEASE_DIR/app-release-unsigned.apk"
-            NAME="tpms_v${VERSION}-unsigned.apk"
-          else
-            echo "Release APK not found" >&2
-            ls -la "$RELEASE_DIR" || true
-            exit 1
-          fi
-
-          DEST="$DIST_DIR/$NAME"
-          cp "$SRC" "$DEST"
-          echo "path=$DEST" >> "$GITHUB_OUTPUT"
+          for FLAVOR in standard dudu; do
+            RELEASE_DIR="app/build/outputs/apk/$FLAVOR/release"
+            SRC="$RELEASE_DIR/app-$FLAVOR-release.apk"
+            if [ ! -f "$SRC" ]; then
+              SRC="$RELEASE_DIR/app-$FLAVOR-release-unsigned.apk"
+            fi
+            if [ ! -f "$SRC" ]; then
+              echo "Release APK not found for $FLAVOR" >&2
+              ls -la "$RELEASE_DIR" || true
+              exit 1
+            fi
+            if [ "$FLAVOR" = "dudu" ]; then LABEL="dudu-extension"; else LABEL="standard"; fi
+            cp "$SRC" "dist/tpms_v${VERSION}-${LABEL}.apk"
+          done
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: ${{ steps.version.outputs.tag }}
-          files: ${{ steps.apk.outputs.path }}
+          name: ${{ steps.version.outputs.tag }} — бета
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          files: dist/*.apk
           generate_release_notes: true
+          prerelease: true
+          make_latest: false
           body: |
-            ## Install
+            ## Бета-версія TPMS Monitor
 
-            Download the APK below and install on your Android device (USB host + TPMS dongle required).
+            > Це тестовий реліз. Сумісність із різними магнітолами та USB-приймачами ще перевіряється.
 
-            See [README](https://github.com/${{ github.repository }}#install) for setup and Teyes-specific instructions.
+            ### Який APK завантажити
+            - **Standard** — звичайний Android-застосунок TPMS Monitor.
+            - **DUDU Extension** — заміна штатного розширення DUDU Launcher (com.wow.carlauncher.widget).
+
+            Якщо під час встановлення DUDU APK виникає конфлікт підпису, видаліть попередній DUDU Extension і встановіть цей APK. Не встановлюйте його як додатковий застосунок поруч зі штатним розширенням.
+
+            Інтеграція DUDU, українська локалізація та перелік змін описані в [README](https://github.com/${{ github.repository }}#що-додано-або-змінено-в-цьому-форку).

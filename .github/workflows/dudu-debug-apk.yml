@@ -1,0 +1,45 @@
+name: DUDU Optimized APK
+
+on:
+  push:
+    branches:
+      - main
+      - feature/dudu-launcher-verified
+    paths:
+      - 'app/**'
+      - '.github/workflows/dudu-debug-apk.yml'
+
+jobs:
+  build-dudu-optimized:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Accept SDK licenses
+        run: yes | sdkmanager --licenses || true
+
+      - name: Install SDK components
+        run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build optimized DUDU APK
+        run: ./gradlew :app:assembleDuduRelease --stacktrace
+
+      - name: Upload optimized DUDU APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: tpms-dudu-ukrainian-optimized
+          path: app/build/outputs/apk/dudu/release/app-dudu-release.apk
+          if-no-files-found: error
+          retention-days: 14

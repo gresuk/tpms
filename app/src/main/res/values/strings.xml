@@ -141,7 +141,7 @@
     <string name="settings_open_frontapp">Open FrontApp for Teyes</string>
     <string name="settings_open_teyes_settings">Open Teyes system settings</string>
     <string name="settings_teyes_manual_app">Open Teyes Settings → Apps → TPMS Monitor manually.</string>
-    <string name="settings_teyes_manual_battery">Open Teyes Settings → Apps → TPMS → Battery → No restrictions.</string>
+    <string name="settings_teyes_manual_battery">Open system Settings → Apps → TPMS Monitor → Battery → Unrestricted.</string>
     <string name="settings_teyes_manual_notifications">Open Teyes Settings → Apps → TPMS → allow notifications.</string>
     <string name="settings_teyes_manual_overlay">Open Teyes Settings → Apps → TPMS → Display over other apps.</string>
     <string name="settings_silent_startup">Silent start on boot</string>
@@ -245,9 +245,9 @@
     <string name="settings_check_service">Background monitoring</string>
     <string name="settings_check_service_ok">Running</string>
     <string name="settings_check_service_bad">Stopped — open the app settings</string>
-    <string name="settings_check_battery">Battery</string>
-    <string name="settings_check_battery_ok">Unrestricted</string>
-    <string name="settings_check_battery_bad">The system may stop monitoring</string>
+    <string name="settings_check_battery">Background restrictions</string>
+    <string name="settings_check_battery_ok">No background restrictions</string>
+    <string name="settings_check_battery_bad">Android restricts this app in the background</string>
     <string name="settings_check_notifications">Notifications</string>
     <string name="settings_check_notifications_ok">Allowed</string>
     <string name="settings_check_notifications_bad">Blocked — tyre warnings will not reach you</string>
@@ -256,6 +256,7 @@
     <string name="settings_check_alert_channel_bad">Tyre alerts are hidden — set the “TPMS Alerts” category to pop up</string>
     <string name="settings_section_about">About</string>
     <string name="settings_version">Version</string>
+    <string name="settings_about_telegram">tg: @gresuk</string>
     <string name="settings_service_menu">Service menu</string>
     <string name="settings_service_unlocked">Service menu unlocked</string>
     <string name="settings_service_lock">Hide service menu</string>

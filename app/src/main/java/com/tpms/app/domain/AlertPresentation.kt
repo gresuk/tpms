@@ -11,10 +11,11 @@ import org.json.JSONObject
  * feeds [step] with the current alerts and executes the returned [Plan]; [State] is persisted
  * ([encode] / [decode]) so a process restart in the middle of a trip remembers everything.
  *
- * - **Windows close only by the user** (drhaos, 2026-11-17): the red window by «Понятно»
- *   ([acknowledge]), the yellow banner by «×» ([dismissBanner]). An alert that cleared meanwhile stays
- *   in its window as a resolved row ([Plan.windowResolved] / [Plan.bannerResolved]); with the screen
- *   off nothing is drawn, the windows come back with the screen.
+ * - **Windows normally close only by the user**: the red window by «Понятно» ([acknowledge]), the
+ *   yellow banner by «×» ([dismissBanner]). Exception: a window caused only by a temporary loss of
+ *   TPMS monitoring closes automatically when the live monitoring session recovers and no wheel
+ *   fault is present. Real tyre faults that clear remain visible as resolved rows. With the screen
+ *   off nothing is drawn; an unclosed window returns with the screen.
  * - **Fault**: one red window lists every alert. Until acknowledged the fault signal repeats every
  *   [FAULT_REPEAT_MS]; afterwards the window and the signal come back after the reminder interval.
  *   A worsening — a new faulty wheel, a new fault type on a wheel, a further [ESCALATION_STEP_KPA]
@@ -135,7 +136,27 @@ object AlertPresentation {
             entries[MONITORING_KEY] = prev ?: Entry(MONITORING_KEY, null, AlertLevel.FAULT)
         }
 
+        // A short-lived startup/sleep-resume gap must not leave a stale red window on screen.
+        // Auto-close only when the previous window contained the monitoring fault and nothing else.
+        // Any real wheel fault (including one that clears on this same update) keeps manual
+        // acknowledgement, preserving the existing safety behaviour for tyre alerts.
+        val monitoringOnlyWindowRecovered =
+            state.windowOpen &&
+                state.entries.keys == setOf(MONITORING_KEY) &&
+                state.windowKeys == setOf(MONITORING_KEY) &&
+                !input.monitoringBlind &&
+                entries.values.none { it.level == AlertLevel.FAULT }
+
         var next = state.copy(entries = entries)
+        if (monitoringOnlyWindowRecovered) {
+            next = next.copy(
+                windowOpen = false,
+                windowKeys = emptySet(),
+                acknowledged = false,
+                nextReminderAtMs = null,
+                lastFaultSoundAtMs = null
+            )
+        }
         if (!next.hasFault) {
             next = next.copy(acknowledged = false, nextReminderAtMs = null, lastFaultSoundAtMs = null)
         } else if (worsened) {

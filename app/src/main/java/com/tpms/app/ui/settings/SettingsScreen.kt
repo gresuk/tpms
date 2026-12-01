@@ -214,6 +214,20 @@ fun SettingsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            SettingsGroupDivider()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = viewModel::openTelegramContact)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_about_telegram),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             if (serviceMenuUnlocked) {
                 SettingsGroupDivider()
                 SettingsNavigationRow(
@@ -259,6 +273,7 @@ private fun WidgetThemeMode.appearanceLabel(): String = when (this) {
 @Composable
 private fun AppLanguage.label(): String = when (this) {
     AppLanguage.SYSTEM -> stringResource(R.string.settings_language_system)
+    AppLanguage.UKRAINIAN -> "Українська"
     AppLanguage.ENGLISH -> "English"
     AppLanguage.RUSSIAN -> "Русский"
 }

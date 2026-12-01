@@ -156,14 +156,32 @@ class AlertPresentationTest {
     // --- Monitoring ---
 
     @Test
-    fun `monitoring blind is a fault of its own`() {
+    fun `monitoring blind is a fault of its own and auto closes after recovery`() {
         val run = Run()
         val plan = run.step(input(now = t0, blind = true))
         assertEquals(Sound.FAULT, plan.sound)
         assertEquals(AlertPresentation.MONITORING_KEY, plan.window!!.single().key)
+        assertTrue(run.state.windowOpen)
+
         val back = run.step(input(now = t0 + 1_000))
         assertTrue(back.notifications.isEmpty())
-        assertEquals(listOf(AlertPresentation.MONITORING_KEY), back.windowResolved)
+        assertNull(back.window)
+        assertTrue(back.windowResolved.isEmpty())
+        assertFalse(run.state.windowOpen)
+        assertTrue(run.state.windowKeys.isEmpty())
+        assertNull(back.sound)
+    }
+
+    @Test
+    fun `monitoring window remains when a real wheel fault exists on recovery`() {
+        val run = Run()
+        run.step(input(now = t0, blind = true))
+
+        val recoveredWithWheelFault = run.step(input(fault("FL"), now = t0 + 1_000))
+        assertEquals(listOf("FL"), recoveredWithWheelFault.window!!.map { it.key })
+        assertEquals(listOf(AlertPresentation.MONITORING_KEY), recoveredWithWheelFault.windowResolved)
+        assertEquals(Sound.FAULT, recoveredWithWheelFault.sound)
+        assertTrue(run.state.windowOpen)
     }
 
     @Test

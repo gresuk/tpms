@@ -32,21 +32,23 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: ./gradlew :app:testStandardDebugUnitTest :app:testDuduDebugUnitTest --stacktrace
 
       - name: Lint debug
-        run: ./gradlew :app:lintDebug --stacktrace
+        run: ./gradlew :app:lintStandardDebug :app:lintDuduDebug --stacktrace
 
       - name: Assemble debug APK
-        run: ./gradlew :app:assembleDebug --stacktrace
+        run: ./gradlew :app:assembleStandardDebug :app:assembleDuduDebug --stacktrace
 
       - name: Assemble release APK
-        run: ./gradlew :app:assembleRelease --stacktrace
+        run: ./gradlew :app:assembleStandardRelease :app:assembleDuduRelease --stacktrace
 
       - name: Upload debug APK
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: tpms-debug-apks
+          path: |
+            app/build/outputs/apk/standard/debug/app-standard-debug.apk
+            app/build/outputs/apk/dudu/debug/app-dudu-debug.apk
           retention-days: 7
