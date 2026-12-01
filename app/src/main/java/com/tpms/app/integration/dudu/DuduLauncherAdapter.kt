@@ -1,59 +1,46 @@
 package com.tpms.app.integration.dudu
 
-import android.content.Context
-import android.util.Log
 import com.tpms.app.domain.model.TireSensor
+import org.json.JSONObject
+import kotlin.math.roundToInt
 
 /**
- * Output boundary for DUDU Launcher / DUDU Extension.
- *
- * IMPORTANT: DUDU's private extension contract is not yet verified. This adapter deliberately
- * does not guess broadcast actions, package names, extras or content-provider URIs. It keeps
- * transport isolated until the schema is captured from a working DUDU TPMS bridge.
+ * Wire-format adapter for the DUDU Extension Binder bridge.
+ * The extension prefixes JSON with a decimal command id; pressure is expressed in bar.
  */
-class DuduLauncherAdapter(
-    @Suppress("unused") private val context: Context
-) {
-    data class WheelReading(
-        val slot: String,
-        val sensorId: String,
-        val pressureKpa: Float,
-        val temperatureCelsius: Float,
-        val batteryPercent: Int?,
-        val timestamp: Long
-    )
+object DuduLauncherAdapter {
+    const val CMD_TIRE_PRESSURE_INFO = 202
+    const val CMD_TIRE_PRESSURE_STATE = 203
+    const val CMD_EXTENDED_COMMAND = 103
+    const val CMD_REREQUEST_TPMS_CONNECTION = 100
 
-    data class Snapshot(
-        val wheels: List<WheelReading>,
-        val capturedAtMs: Long
-    )
+    data class IncomingCommand(val commandId: Int, val payload: JSONObject)
 
-    @Volatile
-    var lastSnapshot: Snapshot? = null
-        private set
+    fun encodeTirePressureState(ready: Boolean): String =
+        CMD_TIRE_PRESSURE_STATE.toString() + JSONObject().put("ready", ready).toString()
 
-    fun publish(wheels: Map<String, TireSensor>) {
-        val snapshot = Snapshot(
-            wheels = SLOT_ORDER.mapNotNull { slot ->
-                wheels[slot]?.let { sensor ->
-                    WheelReading(
-                        slot = slot,
-                        sensorId = sensor.id,
-                        pressureKpa = sensor.pressureKpa,
-                        temperatureCelsius = sensor.temperatureCelsius,
-                        batteryPercent = sensor.batteryPercent,
-                        timestamp = sensor.timestamp
-                    )
-                }
-            },
-            capturedAtMs = System.currentTimeMillis()
-        )
-        lastSnapshot = snapshot
-        Log.d(TAG, "Prepared ${snapshot.wheels.size} wheel readings; DUDU OEM transport not configured")
+    /** DUDU positions: lF/rF/lB/rB = left/right front and left/right rear. */
+    fun encodeTirePressureInfo(wheels: Map<String, TireSensor>): String {
+        val payload = JSONObject()
+        putWheel(payload, "lF", wheels["FL"])
+        putWheel(payload, "rF", wheels["FR"])
+        putWheel(payload, "lB", wheels["RL"])
+        putWheel(payload, "rB", wheels["RR"])
+        return CMD_TIRE_PRESSURE_INFO.toString() + payload.toString()
     }
 
-    companion object {
-        private const val TAG = "DuduLauncher"
-        private val SLOT_ORDER = listOf("FL", "FR", "RL", "RR", "SP")
+    fun decodeIncoming(message: String?): IncomingCommand? {
+        if (message.isNullOrBlank()) return null
+        val jsonStart = message.indexOf('{')
+        if (jsonStart <= 0) return null
+        val commandId = message.substring(0, jsonStart).toIntOrNull() ?: return null
+        val payload = runCatching { JSONObject(message.substring(jsonStart)) }.getOrNull() ?: return null
+        return IncomingCommand(commandId, payload)
+    }
+
+    private fun putWheel(payload: JSONObject, prefix: String, sensor: TireSensor?) {
+        if (sensor == null) return
+        payload.put("${prefix}Temp", sensor.temperatureCelsius.roundToInt())
+        payload.put("${prefix}TirePressure", sensor.pressureKpa / 100f)
     }
 }
