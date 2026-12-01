@@ -33,17 +33,16 @@ object TeyesPermissionHelper {
     }
 
     fun openBatteryOptimization(context: Context) {
-        if (TeyesDeviceDetector.isLikelyTeyesHeadUnit(context)) {
-            if (openTeyesSettings(context)) return
+        // Open this app's own details page first. On automotive ROMs the generic battery
+        // optimization request may be unsupported or may silently resolve to the wrong screen.
+        val appDetails = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", context.packageName, null)
         }
-        val packageUri = Uri.parse("package:${context.packageName}")
-        val requestIntent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-            data = packageUri
-        }
-        if (tryStart(context, requestIntent)) return
-        val fallback = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-        if (tryStart(context, fallback)) return
-        if (openTeyesSettings(context)) return
+        if (tryStart(context, appDetails)) return
+
+        val batterySettings = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+        if (tryStart(context, batterySettings)) return
+        if (TeyesDeviceDetector.isLikelyTeyesHeadUnit(context) && openTeyesSettings(context)) return
         showManualHint(context, R.string.settings_teyes_manual_battery)
     }
 
@@ -126,7 +125,8 @@ object TeyesPermissionHelper {
         if (context !is Activity) {
             launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        if (context.packageManager.resolveActivity(launchIntent, 0) == null) return false
+        // Do not preflight with resolveActivity(): automotive launchers often hide system
+        // settings activities from package visibility even though startActivity can open them.
         return runCatching {
             context.startActivity(launchIntent)
             true
