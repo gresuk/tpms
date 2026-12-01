@@ -259,6 +259,7 @@ private fun WidgetThemeMode.appearanceLabel(): String = when (this) {
 @Composable
 private fun AppLanguage.label(): String = when (this) {
     AppLanguage.SYSTEM -> stringResource(R.string.settings_language_system)
+    AppLanguage.UKRAINIAN -> "Українська"
     AppLanguage.ENGLISH -> "English"
     AppLanguage.RUSSIAN -> "Русский"
 }
