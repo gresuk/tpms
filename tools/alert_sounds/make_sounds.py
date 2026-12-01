@@ -1,7 +1,7 @@
 """Generates the alert signals in app/src/main/res/raw (wayfinder alerts 04): own sounds, no licence questions.
 
 alert_fault.wav     — three 2.3 kHz pulses (150 ms on, 100 ms off), the "Неисправность" signal.
-alert_attention.wav — a soft two-tone chime (880 Hz then 660 Hz), the "Внимание" signal.
+alert_attention.wav — a smooth, short two-note chime (880 Hz then 660 Hz), with gentle attack and fade-out to prevent clicks.
 
 Run: python3 tools/alert_sounds/make_sounds.py
 """
@@ -25,15 +25,25 @@ def tone(freq, ms, volume, fade_ms=8, harmonics=((1, 1.0),)):
     return out
 
 
-def chime(freq, ms, volume):
-    # Struck bell: fast attack, exponential decay, a little second harmonic.
+def chime(freq, ms, volume, decay=2.4):
+    # Pure, softly struck tone. Both attack and release reach zero smoothly, preventing clicks.
     n = int(RATE * ms / 1000)
+    attack = int(RATE * 0.012)
+    release = int(RATE * 0.045)
     out = []
     for i in range(n):
         t = i / RATE
-        env = min(1.0, i / (RATE * 0.005)) * math.exp(-t * 6.0)
-        v = math.sin(2 * math.pi * freq * t) + 0.3 * math.sin(2 * math.pi * 2 * freq * t)
-        out.append(volume * env * v / 1.3)
+        attack_env = math.sin(0.5 * math.pi * min(1.0, i / attack)) ** 2
+        release_start = max(0, n - release)
+        if i >= release_start:
+            x = min(1.0, (i - release_start) / release)
+            release_env = 0.5 * (1.0 + math.cos(math.pi * x))
+        else:
+            release_env = 1.0
+        env = attack_env * math.exp(-decay * t) * release_env
+        # A nearly pure sine keeps the chime clear on small car speakers.
+        v = math.sin(2 * math.pi * freq * t) + 0.035 * math.sin(2 * math.pi * 2 * freq * t)
+        out.append(volume * env * v / 1.035)
     return out
 
 
@@ -56,5 +66,5 @@ for _ in range(3):
     fault += tone(2300, 150, 0.85, harmonics=((1, 0.8), (3, 0.2))) + silence(100)
 write("alert_fault.wav", fault)
 
-attention = chime(880, 450, 0.7) + chime(660, 700, 0.7)
+attention = chime(880, 260, 0.38, decay=2.2) + silence(55) + chime(660, 350, 0.36, decay=2.0)
 write("alert_attention.wav", attention)
