@@ -236,6 +236,7 @@
     <string name="settings_check_alert_channel_bad">Попередження про шини приховано — увімкніть показ категорії «Попередження TPMS» у вигляді спливаючих сповіщень</string>
     <string name="settings_section_about">Про застосунок</string>
     <string name="settings_version">Версія</string>
+    <string name="settings_about_telegram">tg: @gresuk</string>
     <string name="settings_service_menu">Сервісне меню</string>
     <string name="settings_service_unlocked">Сервісне меню розблоковано</string>
     <string name="settings_service_lock">Приховати сервісне меню</string>
