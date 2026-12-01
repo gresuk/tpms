@@ -1,4 +1,4 @@
-name: DUDU Debug APK
+name: DUDU Optimized APK
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
       - '.github/workflows/dudu-debug-apk.yml'
 
 jobs:
-  build-dudu-debug:
+  build-dudu-optimized:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,13 +32,13 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build DUDU APK
-        run: ./gradlew :app:assembleDuduDebug --stacktrace
+      - name: Build optimized DUDU APK
+        run: ./gradlew :app:assembleDuduRelease --stacktrace
 
-      - name: Upload DUDU APK
+      - name: Upload optimized DUDU APK
         uses: actions/upload-artifact@v4
         with:
-          name: tpms-dudu-ukrainian-debug
-          path: app/build/outputs/apk/dudu/debug/app-dudu-debug.apk
+          name: tpms-dudu-ukrainian-optimized
+          path: app/build/outputs/apk/dudu/release/app-dudu-release.apk
           if-no-files-found: error
           retention-days: 14
