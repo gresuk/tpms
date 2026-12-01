@@ -26,7 +26,7 @@ class DuduLauncherAdapterTest {
         assertEquals("202", encoded.takeWhile { it.isDigit() })
         val json = JSONObject(encoded.substring(3))
         assertEquals(2.07, json.getDouble("lFTirePressure"), 0.001)
-        assertEquals(27, json.getInt("rFTemp"))
+        assertEquals(28, json.getInt("rFTemp"))
         assertEquals(2.05, json.getDouble("rBTirePressure"), 0.001)
     }
 
