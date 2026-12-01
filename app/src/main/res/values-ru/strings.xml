@@ -141,7 +141,7 @@
     <string name="settings_open_frontapp">Открыть FrontApp for Teyes</string>
     <string name="settings_open_teyes_settings">Открыть системные настройки Teyes</string>
     <string name="settings_teyes_manual_app">Откройте вручную: Настройки Teyes → Приложения → TPMS Monitor.</string>
-    <string name="settings_teyes_manual_battery">Откройте вручную: Настройки Teyes → Приложения → TPMS → Батарея → Без ограничений.</string>
+    <string name="settings_teyes_manual_battery">Откройте системные Настройки → Приложения → Монитор TPMS → Батарея → Без ограничений.</string>
     <string name="settings_teyes_manual_notifications">Откройте вручную: Настройки Teyes → Приложения → TPMS → разрешите уведомления.</string>
     <string name="settings_teyes_manual_overlay">Откройте вручную: Настройки Teyes → Приложения → TPMS → Поверх других окон.</string>
     <string name="settings_silent_startup">Тихий запуск при загрузке</string>
@@ -245,9 +245,9 @@
     <string name="settings_check_service">Фоновый мониторинг</string>
     <string name="settings_check_service_ok">Работает</string>
     <string name="settings_check_service_bad">Остановлен — откройте настройки приложения</string>
-    <string name="settings_check_battery">Батарея</string>
-    <string name="settings_check_battery_ok">Без ограничений</string>
-    <string name="settings_check_battery_bad">Система может остановить мониторинг</string>
+    <string name="settings_check_battery">Фоновые ограничения</string>
+    <string name="settings_check_battery_ok">Нет ограничений для фоновой работы</string>
+    <string name="settings_check_battery_bad">Android ограничивает работу приложения в фоне</string>
     <string name="settings_check_notifications">Уведомления</string>
     <string name="settings_check_notifications_ok">Разрешены</string>
     <string name="settings_check_notifications_bad">Запрещены — предупреждения о шинах не придут</string>
