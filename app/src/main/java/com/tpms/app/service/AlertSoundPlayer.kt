@@ -202,7 +202,7 @@ class AlertSoundPlayer @Inject constructor(
     companion object {
         private const val TAG = "AlertSound"
         private const val FAULT_MS = 750L
-        private const val ATTENTION_MS = 1_150L
+        private const val ATTENTION_MS = 800L
         private const val FOCUS_TAIL_MS = 300L
         private const val LOAD_WAIT_MS = 1_500L
 
