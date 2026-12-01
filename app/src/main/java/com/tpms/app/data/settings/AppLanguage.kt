@@ -8,9 +8,10 @@ import android.os.Build
 import android.os.LocaleList
 import java.util.Locale
 
-/** The app's language: the system's, or one of the two the app ships. */
+/** The app's language: Ukrainian by default, or another shipped language / the system language. */
 enum class AppLanguage(val tag: String) {
     SYSTEM(""),
+    UKRAINIAN("uk"),
     ENGLISH("en"),
     RUSSIAN("ru");
 
@@ -37,6 +38,16 @@ object AppLocale {
         } else {
             stored(context)
         }
+
+    /** Select Ukrainian on a fresh install; never override a language the user has already chosen. */
+    fun ensureDefault(context: Context) {
+        if (prefs(context).contains(KEY)) return
+        prefs(context).edit().putString(KEY, AppLanguage.UKRAINIAN.tag).commit()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.getSystemService(LocaleManager::class.java).applicationLocales =
+                LocaleList.forLanguageTags(AppLanguage.UKRAINIAN.tag)
+        }
+    }
 
     /** Android 13+ recreates the activities itself; older versions need [Activity.recreate]. */
     fun set(context: Context, language: AppLanguage) {
@@ -82,7 +93,11 @@ object AppLocale {
     }
 
     private fun stored(context: Context): AppLanguage =
-        AppLanguage.fromTag(prefs(context).getString(KEY, null))
+        if (prefs(context).contains(KEY)) {
+            AppLanguage.fromTag(prefs(context).getString(KEY, null))
+        } else {
+            AppLanguage.UKRAINIAN
+        }
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }
