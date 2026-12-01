@@ -4,8 +4,8 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.media.MediaPlayer
 import android.media.SoundPool
-import android.media.ToneGenerator
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -27,8 +27,9 @@ import javax.inject.Singleton
  *   ([AlertSoundRoute]: alarm by default, media on Teyes, whose MCU may not play the alarm stream).
  * - Audio focus `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` for each signal, released right after: music is
  *   ducked, navigation speech mixes in.
- * - A signal asked for before its sound has loaded plays once it has; if the sound pool fails, a
- *   [ToneGenerator] on the same stream stands in.
+ * - A signal asked for before its sound has loaded plays once it has; if SoundPool cannot load or
+ *   play a sample, MediaPlayer replays the same WAV with the same audio attributes. No synthetic
+ *   system beep is used as a fallback.
  *
  * Main thread only.
  */
@@ -49,10 +50,18 @@ class AlertSoundPlayer @Inject constructor(
     private var focus: AudioFocusRequest? = null
     private var focusRoute: AlertSoundRoute? = null
     private val releaseFocus = Runnable { abandonFocus() }
+    private val fallbackPlayers = LinkedHashSet<MediaPlayer>()
 
-    /** A signal waiting for its sound to load; the tone stands in if loading takes too long. */
+    /** A signal waiting for SoundPool; the same WAV is replayed through MediaPlayer after timeout. */
     private var pending: AlertPresentation.Sound? = null
-    private val pendingTimeout = Runnable { pending?.let { pending = null; playTone(it, poolRoute ?: route()) } }
+    private val pendingTimeout = Runnable {
+        pending?.let {
+            pending = null
+            val currentRoute = poolRoute ?: route()
+            requestFocus(currentRoute, durationMs(it))
+            playResourceFallback(it, currentRoute)
+        }
+    }
 
     /** The stream the signals go to now. */
     fun route(): AlertSoundRoute =
@@ -60,12 +69,11 @@ class AlertSoundPlayer @Inject constructor(
 
     /**
      * Plays [sound] once on [route] (the chosen one unless a test asks for another); false if neither
-     * the pool nor the tone generator could play it.
+     * the pool nor the WAV fallback could play it.
      */
     fun play(sound: AlertPresentation.Sound, route: AlertSoundRoute = route()): Boolean {
         val soundPool = ensurePool(route)
         val id = sampleId(sound)
-        requestFocus(route, durationMs(sound))
         Log.i(TAG, "play $sound route=$route volume=${volumeOf(route)}/${maxVolumeOf(route)}")
         if (id != 0 && id !in loaded) {
             pending = sound
@@ -73,8 +81,9 @@ class AlertSoundPlayer @Inject constructor(
             handler.postDelayed(pendingTimeout, LOAD_WAIT_MS)
             return true
         }
+        requestFocus(route, durationMs(sound))
         val played = id != 0 && soundPool.play(id, 1f, 1f, 1, 0, 1f) != 0
-        return played || playTone(sound, route)
+        return played || playResourceFallback(sound, route)
     }
 
     /** Loads the sounds ahead of the first alert, so it is not delayed by decoding. */
@@ -87,6 +96,7 @@ class AlertSoundPlayer @Inject constructor(
         handler.removeCallbacks(pendingTimeout)
         pending = null
         abandonFocus()
+        fallbackPlayers.toList().forEach(::releaseFallbackPlayer)
         releasePool()
     }
 
@@ -118,7 +128,10 @@ class AlertSoundPlayer @Inject constructor(
                     if (waiting != null && sampleId(waiting) == sampleId) {
                         pending = null
                         handler.removeCallbacks(pendingTimeout)
-                        if (soundPool.play(sampleId, 1f, 1f, 1, 0, 1f) == 0) playTone(waiting, route)
+                        requestFocus(route, durationMs(waiting))
+                        if (soundPool.play(sampleId, 1f, 1f, 1, 0, 1f) == 0) {
+                            playResourceFallback(waiting, route)
+                        }
                     }
                 }
                 pool = created
@@ -128,12 +141,37 @@ class AlertSoundPlayer @Inject constructor(
             }
     }
 
-    private fun playTone(sound: AlertPresentation.Sound, route: AlertSoundRoute): Boolean = runCatching {
-        val generator = ToneGenerator(stream(route), ToneGenerator.MAX_VOLUME)
-        val tone = if (sound == AlertPresentation.Sound.FAULT) ToneGenerator.TONE_CDMA_HIGH_PBX_SSL else ToneGenerator.TONE_PROP_BEEP2
-        generator.startTone(tone, durationMs(sound).toInt())
-        handler.postDelayed({ generator.release() }, durationMs(sound) + 200)
-    }.onFailure { Log.w(TAG, "tone failed on $route", it) }.isSuccess
+    /**
+     * Replays the exact bundled WAV if SoundPool fails. One sound asset for both paths avoids
+     * the unrelated system beep that some automotive audio stacks render harshly.
+     */
+    private fun playResourceFallback(sound: AlertPresentation.Sound, route: AlertSoundRoute): Boolean {
+        val resourceId = if (sound == AlertPresentation.Sound.FAULT) R.raw.alert_fault else R.raw.alert_attention
+        val player = runCatching {
+            MediaPlayer.create(context, resourceId, attributes(route), 0)
+        }.onFailure { Log.w(TAG, "MediaPlayer fallback could not be created on $route", it) }
+            .getOrNull() ?: return false
+
+        fallbackPlayers += player
+        player.setOnCompletionListener(::releaseFallbackPlayer)
+        player.setOnErrorListener { failed, what, extra ->
+            Log.w(TAG, "MediaPlayer fallback failed: what=$what extra=$extra route=$route")
+            releaseFallbackPlayer(failed)
+            true
+        }
+        return runCatching {
+            player.start()
+            true
+        }.onFailure {
+            Log.w(TAG, "MediaPlayer fallback could not start on $route", it)
+            releaseFallbackPlayer(player)
+        }.getOrDefault(false)
+    }
+
+    private fun releaseFallbackPlayer(player: MediaPlayer) {
+        fallbackPlayers.remove(player)
+        runCatching { player.release() }
+    }
 
     private fun requestFocus(route: AlertSoundRoute, holdMs: Long) {
         handler.removeCallbacks(releaseFocus)
