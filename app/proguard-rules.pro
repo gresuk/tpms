@@ -15,3 +15,7 @@
 -keepclassmembers class * {
     @com.google.gson.annotations.SerializedName <fields>;
 }
+
+# DUDU Extension IPC contract (DUDU flavor only)
+-keep class com.wow.carlauncher.widget.MainService { *; }
+-keep class com.wow.dudu.commonBridge.** { *; }
