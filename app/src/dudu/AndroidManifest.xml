@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
+        <!-- Keep the shared monitor FGS declaration explicit in the DUDU flavor manifest. -->
+        <service
+            android:name="com.tpms.app.service.TpmsMonitorService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync|connectedDevice" />
+
         <service
             android:name="com.wow.carlauncher.widget.MainService"
             android:enabled="true"
