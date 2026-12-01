@@ -256,6 +256,7 @@
     <string name="settings_check_alert_channel_bad">Тревоги по шинам скрыты — включите для категории «Оповещения TPMS» всплывание</string>
     <string name="settings_section_about">О приложении</string>
     <string name="settings_version">Версия</string>
+    <string name="settings_about_telegram">tg: @gresuk</string>
     <string name="settings_service_menu">Сервисное меню</string>
     <string name="settings_service_unlocked">Сервисное меню открыто</string>
     <string name="settings_service_lock">Скрыть сервисное меню</string>
