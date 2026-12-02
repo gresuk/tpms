@@ -296,4 +296,5 @@ internal fun alertSoundRouteLabel(route: AlertSoundRoute): Int = when (route) {
     AlertSoundRoute.ALARM -> R.string.settings_alert_sound_route_alarm
     AlertSoundRoute.NAVIGATION -> R.string.settings_alert_sound_route_navigation
     AlertSoundRoute.MEDIA -> R.string.settings_alert_sound_route_media
+    AlertSoundRoute.SILENT -> R.string.settings_alert_sound_route_silent
 }

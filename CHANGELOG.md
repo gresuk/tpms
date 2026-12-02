@@ -21,6 +21,7 @@ All notable changes to TPMS Monitor. Versions follow the release tags (`vX.Y.Z`)
 - System check (service, battery, notifications, Teyes steps) on its own screen.
 
 ### Alerts
+- Attention banners now use the same proven fault sound tested when selecting the audio route; a new «Без звуку» route silences all alert tones while preserving visual warnings.
 - Two alert levels: **Attention** (deviation, you can drive on — yellow) and **Fault** (do not drive — red). Fault: pressure below 65 % of the recommended, fast pressure loss (leak flag, −0.3 bar in 10 min, 0.4 bar below the other wheel of the axle), tyre at 100 °C (overheat limit + 15 °C), sensor lost, monitoring not working.
 - Fault: a red window over any app (navigation, music, FrontApp) with the wheel, values and what to do, and a signal every 30 s until «Got it»; afterwards it comes back after a reminder interval (1–30 min, default 5). Worsening rings at once.
 - Attention: a yellow banner with a short chime, once per alert type; «Mute 30 min» applies to attention only.

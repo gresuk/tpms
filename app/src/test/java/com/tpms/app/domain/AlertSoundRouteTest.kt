@@ -23,6 +23,13 @@ class AlertSoundRouteTest {
     }
 
     @Test
+    fun silentChoiceIsPreservedAndCanBeRestored() {
+        assertEquals(AlertSoundRoute.SILENT, AlertSoundRoute.effective(AlertSoundRoute.SILENT, teyesHeadUnit = true))
+        assertEquals(AlertSoundRoute.SILENT, AlertSoundRoute.effective(AlertSoundRoute.SILENT, teyesHeadUnit = false))
+        assertEquals(AlertSoundRoute.SILENT, AlertSoundRoute.fromName("SILENT"))
+    }
+
+    @Test
     fun unknownNameIsNoChoice() {
         assertNull(AlertSoundRoute.fromName("LOUD"))
         assertNull(AlertSoundRoute.fromName(null))

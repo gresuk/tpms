@@ -8,9 +8,10 @@ package com.tpms.app.domain
  * - [ALARM] — alarm volume, passes "alarms only" DND; the default on phones and tablets.
  * - [NAVIGATION] — navigation guidance: FYT may mix it over the radio like a navigator's voice.
  * - [MEDIA] — media volume (the volume knob on a head unit); the default on Teyes.
+ * - [SILENT] — suppress all alert sounds while keeping visual alerts active.
  */
 enum class AlertSoundRoute {
-    ALARM, NAVIGATION, MEDIA;
+    ALARM, NAVIGATION, MEDIA, SILENT;
 
     companion object {
         /** The stored choice, or the device's default when none was made. */

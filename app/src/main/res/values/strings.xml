@@ -291,10 +291,11 @@
     <string name="settings_alert_reminder">Remind of an acknowledged fault after, min</string>
     <string name="settings_alert_reminder_minutes">%1$d</string>
     <string name="settings_alert_sound_route">Alert sound via</string>
-    <string name="settings_alert_sound_route_hint">If the signal cannot be heard (happens on Teyes head units), pick another option — a test signal plays when you pick it</string>
+    <string name="settings_alert_sound_route_hint">Choose where alert sounds play. Selecting a sound channel plays a test signal. Off disables all alert sounds but keeps visual warnings.</string>
     <string name="settings_alert_sound_route_alarm">Alarm</string>
     <string name="settings_alert_sound_route_navigation">Navigation</string>
     <string name="settings_alert_sound_route_media">Media</string>
+    <string name="settings_alert_sound_route_silent">Off</string>
     <string name="settings_check_alert_window">Alert window</string>
     <string name="settings_check_alert_window_ok">The red window can show over any app</string>
     <string name="settings_check_alert_window_bad">Not allowed — a fault shows only as a notification. Allow “Display over other apps”</string>

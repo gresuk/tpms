@@ -105,7 +105,7 @@ class SettingsStore @Inject constructor(
     private val _alertReminderMs = MutableStateFlow(AlertPresentation.DEFAULT_REMINDER_MS)
     val alertReminderMs = _alertReminderMs.asStateFlow()
 
-    /** The stream of the alert signals; null = the device's default ([AlertSoundRoute.effective]). */
+    /** The selected alert sound route; null = the device's default ([AlertSoundRoute.effective]). */
     private val _alertSoundRoute = MutableStateFlow<AlertSoundRoute?>(null)
     val alertSoundRoute = _alertSoundRoute.asStateFlow()
 

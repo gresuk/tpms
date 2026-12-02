@@ -267,10 +267,11 @@
     <string name="settings_alert_reminder">Нагадати про підтверджену несправність через, хв</string>
     <string name="settings_alert_reminder_minutes">%1$d</string>
     <string name="settings_alert_sound_route">Канал звуку попередження</string>
-    <string name="settings_alert_sound_route_hint">Якщо сигнал не чути (таке трапляється на магнітолах Teyes), виберіть інший канал — під час вибору прозвучить тестовий сигнал</string>
+    <string name="settings_alert_sound_route_hint">Виберіть канал відтворення попереджень. Під час вибору каналу звучить тестовий сигнал. «Без звуку» вимикає всі звукові сигнали, але візуальні попередження залишаються.</string>
     <string name="settings_alert_sound_route_alarm">Будильник</string>
     <string name="settings_alert_sound_route_navigation">Навігація</string>
     <string name="settings_alert_sound_route_media">Медіа</string>
+    <string name="settings_alert_sound_route_silent">Без звуку</string>
     <string name="settings_check_alert_window">Вікно попередження</string>
     <string name="settings_check_alert_window_ok">Червоне вікно може відображатися поверх будь-якого застосунку</string>
     <string name="settings_check_alert_window_bad">Заборонено — несправність відображатиметься лише як сповіщення. Дозвольте «Відображення поверх інших застосунків»</string>

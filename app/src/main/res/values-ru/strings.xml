@@ -293,10 +293,11 @@
     <string name="settings_alert_reminder">Напомнить о подтверждённой неисправности через, мин</string>
     <string name="settings_alert_reminder_minutes">%1$d</string>
     <string name="settings_alert_sound_route">Звук тревоги через</string>
-    <string name="settings_alert_sound_route_hint">Если сигнала не слышно (бывает на магнитолах Teyes), выберите другой вариант — при выборе прозвучит проверочный сигнал</string>
+    <string name="settings_alert_sound_route_hint">Выберите канал воспроизведения предупреждений. При выборе канала звучит проверочный сигнал. «Без звука» отключает все звуковые сигналы, но визуальные предупреждения остаются.</string>
     <string name="settings_alert_sound_route_alarm">Будильник</string>
     <string name="settings_alert_sound_route_navigation">Навигация</string>
     <string name="settings_alert_sound_route_media">Медиа</string>
+    <string name="settings_alert_sound_route_silent">Без звука</string>
     <string name="settings_check_alert_window">Окно тревоги</string>
     <string name="settings_check_alert_window_ok">Красное окно показывается поверх любых приложений</string>
     <string name="settings_check_alert_window_bad">Не разрешено — неисправность будет только уведомлением. Разрешите «Поверх других окон»</string>
