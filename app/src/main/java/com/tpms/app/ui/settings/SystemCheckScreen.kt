@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.tpms.app.R
+import com.tpms.app.domain.AlertSoundRoute
 
 /**
  * Everything monitoring needs from the system: checks the app can read (service, battery,
@@ -82,13 +83,23 @@ fun SystemCheckScreen(
                 onClick = viewModel::openOverlaySettings
             )
             SettingsGroupDivider()
+            val soundVolumeDescription = when {
+                setupStatus.alertSoundRoute == AlertSoundRoute.SILENT ->
+                    stringResource(R.string.settings_check_alarm_volume_silent)
+                setupStatus.alarmVolumeOn ->
+                    stringResource(
+                        R.string.settings_check_alarm_volume_ok,
+                        stringResource(alertSoundRouteLabel(setupStatus.alertSoundRoute))
+                    )
+                else ->
+                    stringResource(
+                        R.string.settings_check_alarm_volume_bad,
+                        stringResource(alertSoundRouteLabel(setupStatus.alertSoundRoute))
+                    )
+            }
             SettingsStatusRow(
                 label = stringResource(R.string.settings_check_alarm_volume),
-                description = stringResource(
-                    if (setupStatus.alarmVolumeOn) R.string.settings_check_alarm_volume_ok
-                    else R.string.settings_check_alarm_volume_bad,
-                    stringResource(alertSoundRouteLabel(setupStatus.alertSoundRoute))
-                ),
+                description = soundVolumeDescription,
                 ok = setupStatus.alarmVolumeOn,
                 onClick = viewModel::openSoundSettings
             )

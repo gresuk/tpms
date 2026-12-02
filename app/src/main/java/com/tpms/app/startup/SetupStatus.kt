@@ -23,7 +23,7 @@ data class SetupStatus(
     val alertChannelLoud: Boolean,
     /** "Display over other apps": the red alert window can be drawn (wayfinder alerts 03). */
     val alertWindowAllowed: Boolean = true,
-    /** The stream that carries the alert signal ([alertSoundRoute]) is not at zero (wayfinder alerts 04). */
+    /** The selected alert stream is audible, or the user intentionally chose SILENT. */
     val alarmVolumeOn: Boolean = true,
     val alertSoundRoute: AlertSoundRoute = AlertSoundRoute.ALARM,
     val serviceRunning: Boolean,
@@ -65,6 +65,7 @@ class SetupStatusProvider @Inject constructor(
     }
 
     fun isAlertVolumeOn(context: Context, route: AlertSoundRoute): Boolean {
+        if (route == AlertSoundRoute.SILENT) return true
         val audio = context.getSystemService(android.media.AudioManager::class.java) ?: return true
         return audio.getStreamVolume(AlertSoundPlayer.stream(route)) > 0
     }

@@ -278,6 +278,7 @@
     <string name="settings_check_alarm_volume">Гучність сигналу попередження</string>
     <string name="settings_check_alarm_volume_ok">Гучність «%1$s» увімкнена</string>
     <string name="settings_check_alarm_volume_bad">Гучність «%1$s» дорівнює нулю — сигнал попередження не буде чути</string>
+    <string name="settings_check_alarm_volume_silent">Звукові сигнали вимкнено вручну; візуальні попередження залишаються активними</string>
     <string name="onboarding_alert_window_hint">У разі несправності шини поверх навігації та музики відкривається червоне вікно. Дозвольте «Відображення поверх інших застосунків» (на Android 13+ для застосунку, встановленого не з магазину: ⋮ → спочатку дозвольте обмежені налаштування).</string>
     <string name="onboarding_allow_alert_window">Дозволити вікно попередження</string>
     <string name="alert_window_fault_cleared">Несправність усунуто — закрийте вікно кнопкою «Зрозуміло»</string>

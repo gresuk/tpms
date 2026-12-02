@@ -304,6 +304,7 @@
     <string name="settings_check_alarm_volume">Громкость сигнала тревоги</string>
     <string name="settings_check_alarm_volume_ok">Громкость «%1$s» включена</string>
     <string name="settings_check_alarm_volume_bad">Громкость «%1$s» на нуле — сигнал тревоги не будет слышен</string>
+    <string name="settings_check_alarm_volume_silent">Звуковые сигналы отключены вручную; визуальные предупреждения остаются активными</string>
     <string name="onboarding_alert_window_hint">При неисправности шины поверх навигации и музыки откроется красное окно. Разрешите для него «Поверх других окон» (на Android 13+ при установке не из магазина сначала ⋮ → «Разрешить ограниченные настройки»).</string>
     <string name="onboarding_allow_alert_window">Разрешить окно тревоги</string>
     <string name="alert_window_fault_cleared">Неисправность устранена — закройте «Понятно»</string>
