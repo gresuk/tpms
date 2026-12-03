@@ -2,6 +2,23 @@
 
 All notable changes to TPMS Monitor. Versions follow the release tags (`vX.Y.Z`).
 
+## [1.1.6-beta.1] - 2026-12-03
+
+### TPMS and sensor status
+- HID sensor readings are now published immediately after a valid report instead of waiting for a confirmation frame, reducing display latency.
+- AA55/Serial readings retain confirmation for measurement changes, while battery-status-only changes are applied immediately.
+- Battery status is now handled explicitly for HID and AA55 sensors; AA55 low-battery status is shown as a condition rather than an invented percentage.
+- The wheel dashboard displays the battery condition alongside the tyre temperature.
+
+### DUDU integration
+- DUDU Binder updates for wheel data and connection state are handled independently.
+- Launcher callbacks and background collection jobs are cleaned up when the service is unbound or destroyed.
+
+### Tests
+- Added and updated protocol-decoder, reading-confirmation, and battery-status tests.
+
+---
+
 ## [1.1.5-beta.1] - 2026-12-03
 
 ### Defaults
