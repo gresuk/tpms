@@ -288,7 +288,7 @@ class SettingsViewModel @Inject constructor(
 
     /** The stream of the alert signals, the device's default until the user picks one. */
     val alertSoundRoute: StateFlow<AlertSoundRoute> = settingsStore.alertSoundRoute
-        .map { AlertSoundRoute.effective(it, headUnitSupport.isTeyesHeadUnit()) }
+        .map { AlertSoundRoute.effective(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, alertSoundPlayer.route())
 
     /** Stores [route] and plays the fault signal on it at once, so the user hears whether it works. */

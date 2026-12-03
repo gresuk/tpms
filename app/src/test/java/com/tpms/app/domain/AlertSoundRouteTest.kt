@@ -7,25 +7,20 @@ import org.junit.Test
 class AlertSoundRouteTest {
 
     @Test
-    fun teyesDefaultsToMedia() {
-        assertEquals(AlertSoundRoute.MEDIA, AlertSoundRoute.effective(null, teyesHeadUnit = true))
-    }
-
-    @Test
-    fun otherDevicesDefaultToAlarm() {
-        assertEquals(AlertSoundRoute.ALARM, AlertSoundRoute.effective(null, teyesHeadUnit = false))
+    fun soundIsOffByDefaultOnEveryDevice() {
+        assertEquals(AlertSoundRoute.SILENT, AlertSoundRoute.effective(null))
     }
 
     @Test
     fun userChoiceWins() {
-        assertEquals(AlertSoundRoute.NAVIGATION, AlertSoundRoute.effective(AlertSoundRoute.NAVIGATION, teyesHeadUnit = true))
-        assertEquals(AlertSoundRoute.ALARM, AlertSoundRoute.effective(AlertSoundRoute.ALARM, teyesHeadUnit = true))
+        assertEquals(AlertSoundRoute.NAVIGATION, AlertSoundRoute.effective(AlertSoundRoute.NAVIGATION))
+        assertEquals(AlertSoundRoute.ALARM, AlertSoundRoute.effective(AlertSoundRoute.ALARM))
     }
 
     @Test
     fun silentChoiceIsPreservedAndCanBeRestored() {
-        assertEquals(AlertSoundRoute.SILENT, AlertSoundRoute.effective(AlertSoundRoute.SILENT, teyesHeadUnit = true))
-        assertEquals(AlertSoundRoute.SILENT, AlertSoundRoute.effective(AlertSoundRoute.SILENT, teyesHeadUnit = false))
+        assertEquals(AlertSoundRoute.SILENT, AlertSoundRoute.effective(AlertSoundRoute.SILENT))
+        assertEquals(AlertSoundRoute.SILENT, AlertSoundRoute.effective(AlertSoundRoute.SILENT))
         assertEquals(AlertSoundRoute.SILENT, AlertSoundRoute.fromName("SILENT"))
     }
 

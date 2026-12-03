@@ -2,6 +2,15 @@
 
 All notable changes to TPMS Monitor. Versions follow the release tags (`vX.Y.Z`).
 
+## [1.1.5-beta.1] - 2026-12-03
+
+### Defaults
+- Alert sounds are now disabled by default on fresh installations; visual alerts remain active.
+- The app follows the system language when Ukrainian, English or Russian is available; otherwise Android falls back to the base English resources.
+- Existing saved language and sound-route choices are preserved.
+
+---
+
 ## [Unreleased]
 
 ### Design

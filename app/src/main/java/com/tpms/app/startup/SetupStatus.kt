@@ -48,7 +48,7 @@ class SetupStatusProvider @Inject constructor(
 ) {
     fun current(context: Context): SetupStatus {
         val checklist = settingsStore.teyesChecklist.value
-        val route = AlertSoundRoute.effective(settingsStore.alertSoundRoute.value, headUnitSupport.isTeyesHeadUnit())
+        val route = AlertSoundRoute.effective(settingsStore.alertSoundRoute.value)
         return SetupStatus(
             isTeyesDevice = headUnitSupport.isTeyesHeadUnit(),
             checklist = checklist,
