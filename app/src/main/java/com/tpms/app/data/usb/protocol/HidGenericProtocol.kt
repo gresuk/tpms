@@ -36,7 +36,10 @@ class HidGenericProtocol {
                 batteryPercent = battery.takeIf { it in 0..100 },
                 alertType = null,
                 timestamp = timestamp,
-                flags = SensorFlags(lowBattery = flags and 0x01 != 0, batteryStatusAvailable = true)
+                flags = SensorFlags(
+                    lowBattery = flags and 0x01 != 0,
+                    batteryStatusAvailable = battery in 0..100
+                )
             )
         } catch (_: Exception) {
             null
