@@ -70,7 +70,7 @@ The fork preserves the main capabilities of the upstream TPMS Monitor project:
 - **Live vehicle dashboard** — vehicle visualization with per-wheel pressure, temperature, and status indicators; alert banner with actionable advice; dark, light, and automatic appearance.
 - **USB receiver support** — automatic detection of supported USB receivers and protocols.
 - **Background monitoring** — foreground service, USB detach/reattach recovery, boot auto-start, and service liveness checks.
-- **Pressure targets and limits** — set a recommended pressure or accept current readings as the baseline; configurable low- and high-pressure thresholds.
+- **Pressure targets and limits** — set one recommended pressure or accept current readings as the baseline; the default low- and high-pressure limits follow that target at 80% and 135%, respectively.
 - **Alerts** — low/high pressure, high temperature, low sensor battery, lost sensor signal, and monitoring interruptions.
 - **Sensor management** — assign sensors to wheels, swap wheel positions after tyre rotation, and calibrate individual sensors against a reference gauge.
 - **Home-screen widgets** — full vehicle widget and compact widget, depending on launcher support.
