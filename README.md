@@ -28,7 +28,6 @@
 - [Teyes and DUDU head units](#teyes-and-dudu-head-units)
 - [Default settings and languages](#default-settings-and-languages)
 - [Build from source](#build-from-source)
-- [Signing release builds](#signing-release-builds)
 - [Development and diagnostics](#development-and-diagnostics)
 - [Credits and license](#credits-and-license)
 
@@ -198,22 +197,7 @@ Build optimized release APKs:
 ./gradlew :app:assembleStandardRelease :app:assembleDuduRelease
 ~~~
 
-Release builds enable code shrinking and resource shrinking. APK signing is configured separately; see [Signing release builds](#signing-release-builds).
-
-## Signing release builds
-
-For local signing, create \`keystore.properties\` using [keystore.properties.example](keystore.properties.example) as a template. Do not commit your keystore or passwords.
-
-The GitHub Actions release workflow can use these repository secrets:
-
-| Secret | Description |
-|---|---|
-| \`KEYSTORE_BASE64\` | Base64-encoded keystore file |
-| \`KEYSTORE_PASSWORD\` | Keystore password |
-| \`KEY_ALIAS\` | Key alias |
-| \`KEY_PASSWORD\` | Key password |
-
-If signing secrets are not configured, the current workflow uses the CI runner's debug signing key for the release APKs. Such builds are suitable for testing, but the signing key may not be stable between workflow runs. Android may therefore require uninstalling a previous test build before installing a new one. For consistent in-place updates, configure a persistent release keystore.
+Release builds enable code shrinking and resource shrinking.
 
 ## Development and diagnostics
 
