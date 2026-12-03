@@ -18,6 +18,7 @@ class TpmsApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        AppLocale.ensureDefault(this)
         AppLocale.applyToResources(this)
         installGlobalExceptionHandler()
         systemDiagnostics.logStartup(debugLog)

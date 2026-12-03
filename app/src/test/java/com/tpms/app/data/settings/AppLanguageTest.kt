@@ -13,9 +13,18 @@ class AppLanguageTest {
     }
 
     @Test
-    fun unsupportedSystemLanguageUsesSystemModeAndBaseEnglishResources() {
-        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromTag("pl-PL"))
-        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromTag("de-DE"))
+    fun unsupportedSystemLanguageFallsBackToEnglish() {
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.defaultForSystemLanguage("pl-PL"))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.defaultForSystemLanguage("de-DE"))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.defaultForSystemLanguage("ar"))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.defaultForSystemLanguage(null))
+    }
+
+    @Test
+    fun supportedSystemLanguagesKeepSystemDefault() {
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.defaultForSystemLanguage("uk-UA"))
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.defaultForSystemLanguage("en-US"))
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.defaultForSystemLanguage("ru-RU"))
     }
 
     @Test

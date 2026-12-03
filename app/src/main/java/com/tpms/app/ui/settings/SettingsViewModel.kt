@@ -338,8 +338,8 @@ class SettingsViewModel @Inject constructor(
      */
     fun setLanguage(language: AppLanguage, activityContext: Context) {
         if (language == _language.value) return
-        _language.value = language
-        AppLocale.set(context, language)
+        val selectedLanguage = AppLocale.set(context, language)
+        _language.value = selectedLanguage
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             (context as? TpmsApplication)?.refreshNotificationChannels()
             activityContext.findActivity()?.recreate()
