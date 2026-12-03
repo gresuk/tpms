@@ -28,7 +28,7 @@ class AppLanguageTest {
     }
 
     @Test
-    fun missingLanguagePreferenceMeansSystem() {
+    fun missingStoredLanguageTagMeansSystem() {
         assertEquals(AppLanguage.SYSTEM, AppLanguage.fromTag(null))
     }
 }

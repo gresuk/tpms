@@ -8,7 +8,7 @@ import android.os.Build
 import android.os.LocaleList
 import java.util.Locale
 
-/** The app follows the system language by default; unsupported system languages fall back to English resources. */
+/** The app follows the system language when translated; unsupported system languages use English. */
 enum class AppLanguage(val tag: String) {
     SYSTEM(""),
     UKRAINIAN("uk"),

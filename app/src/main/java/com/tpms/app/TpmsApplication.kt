@@ -27,8 +27,9 @@ class TpmsApplication : Application() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        // A system configuration change resets the resources to the system language (below 13);
-        // on 13+ a per-app language change lands here too: rename the channels.
+        // Keep System mode on a bundled locale, and switch to English when the new system locale
+        // is not bundled. On Android 13+ this may update the per-app locale.
+        AppLocale.ensureDefault(this)
         AppLocale.applyToResources(this)
         createNotificationChannels()
     }
