@@ -68,6 +68,7 @@ fun AlertType.shortLabel(): String = when (this) {
 fun TireSensor.batteryLabel(context: Context): String = when {
     batteryPercent != null -> "$batteryPercent%"
     isLowBattery -> context.getString(R.string.alert_short_low_battery)
+    flags.batteryStatusAvailable -> context.getString(R.string.value_battery_ok)
     else -> context.getString(R.string.value_no_data_battery)
 }
 
@@ -75,6 +76,7 @@ fun TireSensor.batteryLabel(context: Context): String = when {
 fun TireSensor.batteryLabel(): String = when {
     batteryPercent != null -> "$batteryPercent%"
     isLowBattery -> stringResource(R.string.alert_short_low_battery)
+    flags.batteryStatusAvailable -> stringResource(R.string.value_battery_ok)
     else -> stringResource(R.string.value_no_data_battery)
 }
 
