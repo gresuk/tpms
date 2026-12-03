@@ -70,11 +70,10 @@ class ReadingConfirmationFilter(
         const val DEFAULT_WINDOW_MS = 5_000L
         const val HID_WINDOW_MS = 3 * 60_000L
 
-        /** One HID pressure step is 0.1 kPa; a leak may move a few kPa between two transmissions. */
+        /** Retained for source compatibility with existing tests/callers; FrameDecoder bypasses this for HID. */
         const val HID_PRESSURE_TOLERANCE_KPA = 7f
         const val HID_TEMPERATURE_TOLERANCE_C = 2f
 
-        /** The HID variant: one transmission confirms the next if it is close enough (see the class doc). */
         fun forHid() = ReadingConfirmationFilter(HID_WINDOW_MS, HID_PRESSURE_TOLERANCE_KPA, HID_TEMPERATURE_TOLERANCE_C)
     }
 }
