@@ -35,7 +35,7 @@ class HidGenericProtocolTest {
         assertEquals(30.0f, sensor.temperatureCelsius, 0.01f)
         assertEquals(85, sensor.batteryPercent)
         assertNull(sensor.alertType)
-        assertEquals(SensorFlags.NONE, sensor.flags)
+        assertEquals(SensorFlags(batteryStatusAvailable = true), sensor.flags)
     }
 
     @Test

@@ -18,8 +18,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
@@ -32,6 +33,7 @@ class MainService : Service() {
     private val bridgeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val launcherCallback = AtomicReference<DuduBridgeCallback?>(null)
     private var readingsJob: Job? = null
+    private var statusJob: Job? = null
 
     private val bridge = object : DuduBridgeInterface.Stub() {
         override fun action(message: String): Response {
@@ -53,18 +55,37 @@ class MainService : Service() {
     override fun onCreate() {
         super.onCreate()
         startTpmsMonitor()
+        // Keep the two Binder channels independent: tire updates must not resend the ready flag,
+        // and state-only transitions must not resend all wheel measurements.
         readingsJob = bridgeScope.launch {
-            combine(repository.wheels, repository.state) { wheels, _ -> wheels }
-                .collect { wheels -> publishSnapshot(wheels) }
+            repository.wheels.collect { wheels ->
+                if (wheels.isNotEmpty()) {
+                    sendToLauncher(DuduLauncherAdapter.encodeTirePressureInfo(wheels))
+                }
+            }
+        }
+        statusJob = bridgeScope.launch {
+            repository.state
+                .map { repository.connectionSnapshot().hasLiveSession }
+                .distinctUntilChanged()
+                .collect { ready -> sendToLauncher(DuduLauncherAdapter.encodeTirePressureState(ready)) }
         }
         Log.i(TAG, "DUDU Extension Binder endpoint started")
     }
 
     override fun onBind(intent: Intent?): IBinder = bridge
 
+    override fun onUnbind(intent: Intent?): Boolean {
+        // A bound launcher may disappear without destroying this service. Do not retain its Binder callback.
+        launcherCallback.set(null)
+        return false
+    }
+
     override fun onDestroy() {
         readingsJob?.cancel()
         readingsJob = null
+        statusJob?.cancel()
+        statusJob = null
         launcherCallback.set(null)
         bridgeScope.cancel()
         super.onDestroy()

@@ -34,7 +34,9 @@ data class TireSensor(
 data class SensorFlags(
     val noSignal: Boolean = false,
     val leak: Boolean = false,
-    val lowBattery: Boolean = false
+    val lowBattery: Boolean = false,
+    /** True when this protocol exposes a battery condition, even if it has no numeric percentage. */
+    val batteryStatusAvailable: Boolean = false
 ) {
     companion object {
         val NONE = SensorFlags()

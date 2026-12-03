@@ -53,6 +53,7 @@
     <string name="value_no_data_pressure">-- %1$s</string>
     <string name="value_no_data_temp">--°C</string>
     <string name="value_no_data_battery">--%</string>
+    <string name="value_battery_ok">OK</string>
     <string name="alert_short_low">НИЗЬКИЙ</string>
     <string name="alert_short_high">ВИСОКИЙ</string>
     <string name="alert_short_lost">ВТРАТА</string>

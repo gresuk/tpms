@@ -155,7 +155,8 @@ class Aa55SerialProtocol {
             flags = SensorFlags(
                 noSignal = status and STATUS_NO_SIGNAL != 0,
                 leak = status and STATUS_LEAKAGE != 0,
-                lowBattery = status and STATUS_LOW_BATTERY != 0
+                lowBattery = status and STATUS_LOW_BATTERY != 0,
+                batteryStatusAvailable = true
             )
         )
     }

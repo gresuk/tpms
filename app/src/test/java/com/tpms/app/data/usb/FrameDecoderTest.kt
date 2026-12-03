@@ -86,11 +86,27 @@ class FrameDecoderTest {
     }
 
     @Test
-    fun hid_readingIsConfirmedToo() {
+    fun hid_readingIsPublishedImmediatelyWithoutWaitingForNextTransmission() {
         val decoder = FrameDecoder(DongleProtocol.HID_GENERIC)
         val report = byteArrayOf(0x01, 0x00, 0xD8.toByte(), 0x09, 0x1E, 0x55) // 0x09D8 = 2520 → 252.0 kPa
 
-        assertTrue(decoder.decode(report, 0L, settings).sensors.isEmpty())
-        assertEquals(252.0f, decoder.decode(report, 500L, settings).sensors.single().pressureKpa, 0.01f)
+        assertEquals(252.0f, decoder.decode(report, 0L, settings).sensors.single().pressureKpa, 0.01f)
+    }
+
+    @Test
+    fun aa55_batteryFlagIsAvailableAndVisibleAsStatusNotPercentage() {
+        val decoder = FrameDecoder(DongleProtocol.SERIAL_AA55)
+        val normal = frames.buildTireStateFrame(tireId = 0x00, pressureRaw = 70, tempRaw = 70, status = 0x00)
+        val low = frames.buildTireStateFrame(tireId = 0x00, pressureRaw = 70, tempRaw = 70, status = 0x10)
+
+        decoder.decode(normal, 0L, settings)
+        val ok = decoder.decode(normal, 500L, settings).sensors.single()
+        val lowBattery = decoder.decode(low, 600L, settings).sensors.single()
+
+        assertTrue(ok.flags.batteryStatusAvailable)
+        assertTrue(!ok.flags.lowBattery)
+        assertTrue(lowBattery.flags.batteryStatusAvailable)
+        assertTrue(lowBattery.flags.lowBattery)
+        assertNull(lowBattery.batteryPercent)
     }
 }
