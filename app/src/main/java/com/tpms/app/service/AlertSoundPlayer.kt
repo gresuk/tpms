@@ -13,7 +13,6 @@ import com.tpms.app.R
 import com.tpms.app.data.settings.SettingsStore
 import com.tpms.app.domain.AlertPresentation
 import com.tpms.app.domain.AlertSoundRoute
-import com.tpms.app.startup.HeadUnitSupport
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -36,8 +35,7 @@ import javax.inject.Singleton
 @Singleton
 class AlertSoundPlayer @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val settingsStore: SettingsStore,
-    private val headUnitSupport: HeadUnitSupport
+    private val settingsStore: SettingsStore
 ) {
     private val audioManager = context.getSystemService(AudioManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
