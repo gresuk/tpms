@@ -58,7 +58,7 @@ class MainService : Service() {
         // Keep the two Binder channels independent: tire updates must not resend the ready flag,
         // and state-only transitions must not resend all wheel measurements.
         readingsJob = bridgeScope.launch {
-            repository.wheels.distinctUntilChanged().collect { wheels ->
+            repository.wheels.collect { wheels ->
                 if (wheels.isNotEmpty()) {
                     sendToLauncher(DuduLauncherAdapter.encodeTirePressureInfo(wheels))
                 }
