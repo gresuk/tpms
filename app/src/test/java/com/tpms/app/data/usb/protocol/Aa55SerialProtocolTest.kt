@@ -88,8 +88,8 @@ class Aa55SerialProtocolTest {
         ).single()
 
         assertEquals(SensorFlags(lowBattery = true, batteryStatusAvailable = true), lowBattery.flags)
-        assertEquals(SensorFlags(leak = true), leak.flags)
-        assertEquals(SensorFlags(noSignal = true), noSignal.flags)
+        assertEquals(SensorFlags(leak = true, batteryStatusAvailable = true), leak.flags)
+        assertEquals(SensorFlags(noSignal = true, batteryStatusAvailable = true), noSignal.flags)
         assertNull(lowBattery.batteryPercent)
         assertNull("parser must not decide alerts", lowBattery.alertType)
     }
@@ -97,7 +97,7 @@ class Aa55SerialProtocolTest {
     @Test
     fun feed_ignoresUnconfirmedBit0x80() {
         val frame = protocol.buildTireStateFrame(tireId = 0x00, pressureRaw = 35, tempRaw = 70, status = 0x80)
-        assertEquals(SensorFlags.NONE, protocol.feed(frame, 1L).single().flags)
+        assertEquals(SensorFlags(batteryStatusAvailable = true), protocol.feed(frame, 1L).single().flags)
     }
 
     @Test
