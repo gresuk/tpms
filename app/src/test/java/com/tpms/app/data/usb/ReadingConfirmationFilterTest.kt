@@ -45,6 +45,17 @@ class ReadingConfirmationFilterTest {
     }
 
     @Test
+    fun batteryStatusOnlyChange_isPublishedImmediately() {
+        filter.offer(reading(240f, at = 0L))
+        filter.offer(reading(240f, at = 500L))
+
+        val lowBattery = filter.offer(reading(240f, flags = SensorFlags(lowBattery = true), at = 600L))
+
+        assertEquals(true, lowBattery!!.flags.lowBattery)
+        assertEquals(600L, lowBattery.timestamp)
+    }
+
+    @Test
     fun newValue_isAcceptedOnceRepeatedWithinWindow() {
         filter.offer(reading(240f, at = 0L))
         filter.offer(reading(240f, at = 500L))
