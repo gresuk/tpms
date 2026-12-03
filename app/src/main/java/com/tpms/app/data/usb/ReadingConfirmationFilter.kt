@@ -30,6 +30,18 @@ class ReadingConfirmationFilter(
             return reading
         }
 
+        // A battery-only status transition is already protected by the frame checksum. Publish it
+        // immediately when the measurement itself is unchanged; pressure/temperature changes still
+        // require a repeated frame, so a single damaged measurement cannot replace a confirmed one.
+        if (current != null && sameMeasurement(current, reading) &&
+            current.flags.copy(lowBattery = reading.flags.lowBattery) == reading.flags &&
+            current.flags.lowBattery != reading.flags.lowBattery
+        ) {
+            pending.remove(reading.id)
+            confirmed[reading.id] = reading
+            return reading
+        }
+
         val candidate = pending[reading.id]
         if (candidate != null &&
             sameValue(candidate, reading) &&
@@ -44,10 +56,13 @@ class ReadingConfirmationFilter(
         return null
     }
 
-    private fun sameValue(a: TireSensor, b: TireSensor): Boolean =
+    private fun sameMeasurement(a: TireSensor, b: TireSensor): Boolean =
         a.label == b.label &&
             abs(a.pressureKpa - b.pressureKpa) <= pressureToleranceKpa &&
-            abs(a.temperatureCelsius - b.temperatureCelsius) <= temperatureToleranceC &&
+            abs(a.temperatureCelsius - b.temperatureCelsius) <= temperatureToleranceC
+
+    private fun sameValue(a: TireSensor, b: TireSensor): Boolean =
+        sameMeasurement(a, b) &&
             (pressureToleranceKpa > 0f || a.batteryPercent == b.batteryPercent) &&
             a.flags == b.flags
 
