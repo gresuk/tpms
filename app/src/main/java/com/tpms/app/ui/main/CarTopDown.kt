@@ -47,6 +47,7 @@ import com.tpms.app.domain.model.AlertType
 import com.tpms.app.domain.model.PressureUnit
 import com.tpms.app.domain.model.TireSensor
 import com.tpms.app.domain.toSeverity
+import com.tpms.app.ui.batteryLabel
 import com.tpms.app.ui.cardLabel
 import com.tpms.app.ui.localizedLabel
 import com.tpms.app.ui.theme.PressureValueStyle
@@ -226,12 +227,17 @@ private fun WheelReading(
     val position = wheelPositionLabel(slot)
     val small = (pressureSp * 0.42f).coerceAtLeast(10f)
     val shadow = Shadow(color = TpmsColors.background.copy(alpha = 0.9f), blurRadius = 8f)
-    val second = sensor?.alertType?.cardLabel()
+    val measurementCaption = sensor?.alertType?.cardLabel()
         ?: when {
             sensor == null -> stringResource(R.string.wheel_no_data)
             staleMinutes != null -> stringResource(R.string.wheel_stale_caption_format, temperatureText(sensor), staleMinutes)
             else -> temperatureText(sensor)
         }
+    // Show battery status on the dashboard only when the receiver actually reports it.
+    // AA55 reports a low-battery flag, not a percentage; never invent a numeric level.
+    val batteryCaption = sensor?.takeIf { it.flags.batteryStatusAvailable || it.batteryPercent != null }
+        ?.batteryLabel()
+    val second = listOfNotNull(measurementCaption, batteryCaption).joinToString(" · ")
 
     val alert = sensor?.alertType != null
     Column(
