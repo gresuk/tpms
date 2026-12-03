@@ -47,9 +47,12 @@ class FrameDecoder(
                 aux = aa55.drainAuxFrames()
             }
         }
-        val sensors = parsed
-            .mapNotNull { SensorValidator.sanitize(it, settings.minLiveWheelPressureKpa) }
-            .mapNotNull { confirmation.offer(it) }
+        val sanitized = parsed.mapNotNull { SensorValidator.sanitize(it, settings.minLiveWheelPressureKpa) }
+        // HID dongles may report only once per minute while parked. Waiting for a second similar
+        // transmission adds up to a minute of startup and pressure-change latency. The HID report
+        // is already structurally decoded and range-checked, so publish each valid report directly.
+        val sensors = if (protocol == DongleProtocol.HID_GENERIC) sanitized
+        else sanitized.mapNotNull { confirmation.offer(it) }
         return DecodeResult(sensors, aux)
     }
 
