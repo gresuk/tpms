@@ -5,7 +5,6 @@ on:
     branches:
       - main
       - feature/dudu-launcher-verified
-      - fix/alert-sound-dudu-test
     paths:
       - 'app/**'
       - '.github/workflows/dudu-debug-apk.yml'
