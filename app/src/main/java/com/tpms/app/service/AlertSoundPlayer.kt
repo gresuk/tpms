@@ -134,7 +134,7 @@ class AlertSoundPlayer @Inject constructor(
                     if (waiting != null && sampleId(waiting) == loadedSampleId) {
                         pending = null
                         handler.removeCallbacks(pendingTimeout)
-                        requestFocus(route, durationMs())
+                        requestFocus(route, durationMs(waiting))
                         if (soundPool.play(loadedSampleId, 1f, 1f, 1, 0, 1f) == 0) {
                             Log.w(TAG, "SoundPool could not play loaded $waiting sample on $route")
                             playTone(waiting, route)
