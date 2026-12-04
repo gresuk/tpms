@@ -44,6 +44,7 @@ class AlertSoundPlayer @Inject constructor(
     private var poolRoute: AlertSoundRoute? = null
     private val loaded = HashSet<Int>()
     private var faultId = 0
+    private var attentionId = 0
     private var focus: AudioFocusRequest? = null
     private var focusRoute: AlertSoundRoute? = null
     private val releaseFocus = Runnable { abandonFocus() }
@@ -57,8 +58,8 @@ class AlertSoundPlayer @Inject constructor(
                 release()
             } else {
                 val currentRoute = poolRoute ?: route()
-                requestFocus(currentRoute, durationMs())
-                playFallback(currentRoute)
+                requestFocus(currentRoute, durationMs(it))
+                playTone(it, currentRoute)
             }
         }
     }
@@ -77,7 +78,7 @@ class AlertSoundPlayer @Inject constructor(
             return false
         }
         val soundPool = ensurePool(route)
-        val id = sampleId()
+        val id = sampleId(sound)
         Log.i(TAG, "play $sound route=$route volume=${volumeOf(route)}/${maxVolumeOf(route)}")
         if (id != 0 && id !in loaded) {
             pending = sound
@@ -85,10 +86,10 @@ class AlertSoundPlayer @Inject constructor(
             handler.postDelayed(pendingTimeout, LOAD_WAIT_MS)
             return true
         }
-        requestFocus(route, durationMs())
+        requestFocus(route, durationMs(sound))
         val played = id != 0 && soundPool.play(id, 1f, 1f, 1, 0, 1f) != 0
         if (!played) Log.w(TAG, "SoundPool could not play $sound on $route")
-        return played || playFallback(route)
+        return played || playTone(sound, route)
     }
 
     /** Loads the sounds ahead of the first alert, so it is not delayed by decoding. */
@@ -111,10 +112,11 @@ class AlertSoundPlayer @Inject constructor(
         poolRoute = null
         loaded.clear()
         faultId = 0
+        attentionId = 0
     }
 
-    /** All alert types deliberately share the sound that is tested by the route selector. */
-    private fun sampleId(): Int = faultId
+    private fun sampleId(sound: AlertPresentation.Sound): Int =
+        if (sound == AlertPresentation.Sound.FAULT) faultId else attentionId
 
     /** The pool for [route]; a changed route rebuilds it, since a pool's attributes are fixed. */
     private fun ensurePool(route: AlertSoundRoute): SoundPool {
@@ -129,30 +131,28 @@ class AlertSoundPlayer @Inject constructor(
                     if (status != 0 || soundPool !== pool) return@setOnLoadCompleteListener
                     loaded += loadedSampleId
                     val waiting = pending
-                    if (waiting != null && sampleId() == loadedSampleId) {
+                    if (waiting != null && sampleId(waiting) == loadedSampleId) {
                         pending = null
                         handler.removeCallbacks(pendingTimeout)
                         requestFocus(route, durationMs())
                         if (soundPool.play(loadedSampleId, 1f, 1f, 1, 0, 1f) == 0) {
                             Log.w(TAG, "SoundPool could not play loaded $waiting sample on $route")
-                            playFallback(route)
+                            playTone(waiting, route)
                         }
                     }
                 }
                 pool = created
                 poolRoute = route
                 faultId = created.load(context, R.raw.alert_fault, 1)
+                attentionId = created.load(context, R.raw.alert_attention, 1)
             }
     }
-
-    private fun playFallback(route: AlertSoundRoute): Boolean =
-        playTone(AlertPresentation.Sound.FAULT, route)
 
     private fun playTone(sound: AlertPresentation.Sound, route: AlertSoundRoute): Boolean = runCatching {
         val generator = ToneGenerator(stream(route), ToneGenerator.MAX_VOLUME)
         val tone = if (sound == AlertPresentation.Sound.FAULT) ToneGenerator.TONE_CDMA_HIGH_PBX_SSL else ToneGenerator.TONE_PROP_BEEP2
-        generator.startTone(tone, durationMs().toInt())
-        handler.postDelayed({ generator.release() }, durationMs() + 200)
+        generator.startTone(tone, durationMs(sound).toInt())
+        handler.postDelayed({ generator.release() }, durationMs(sound) + 200)
     }.onFailure { Log.w(TAG, "tone failed on $route", it) }.isSuccess
 
     private fun requestFocus(route: AlertSoundRoute, holdMs: Long) {
@@ -180,7 +180,8 @@ class AlertSoundPlayer @Inject constructor(
 
     private fun maxVolumeOf(route: AlertSoundRoute): Int = runCatching { audioManager.getStreamMaxVolume(stream(route)) }.getOrDefault(-1)
 
-    private fun durationMs(): Long = FAULT_MS
+    private fun durationMs(sound: AlertPresentation.Sound): Long =
+        if (sound == AlertPresentation.Sound.FAULT) FAULT_MS else ATTENTION_MS
 
     companion object {
         private const val TAG = "AlertSound"
