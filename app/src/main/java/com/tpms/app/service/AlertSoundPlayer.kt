@@ -22,13 +22,13 @@ import javax.inject.Singleton
  * silent without the app knowing (stream at 0, rate limits, a silenced channel), so the alert
  * channel is silent and this player is the only sound.
  *
- * - Both fault windows and attention banners use the same proven fault signal from `res/raw`.
+ * - Attention and fault banners use their own WAV signals from `res/raw`.
  * - The selected stream is used ([AlertSoundRoute]: alarm by default, media on Teyes); SILENT
  *   disables sound and releases any pending playback/focus without hiding visual alerts.
- * - Audio focus `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` for each signal, released right after: music is
- *   ducked, navigation speech mixes in.
- * - A signal asked for before its sound has loaded plays once it has. The same WAV and fallback
- *   tone are used for both fault and attention signals, so the two paths are acoustically identical.
+ * - Audio focus `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` is requested for each signal.
+ * - A signal requested before its sound has loaded plays once loading completes.
+ * - The SoundPool is retired after each signal to avoid retaining a possibly corrupted decoder
+ *   state on head units with unreliable repeated SoundPool playback.
  *
  * Main thread only.
  */
@@ -48,6 +48,9 @@ class AlertSoundPlayer @Inject constructor(
     private var focus: AudioFocusRequest? = null
     private var focusRoute: AlertSoundRoute? = null
     private val releaseFocus = Runnable { abandonFocus() }
+    private val releasePoolAfterPlayback = Runnable {
+        if (pending == null) releasePool()
+    }
 
     /** A signal waiting for its sound to load; the tone stands in if loading takes too long. */
     private var pending: AlertPresentation.Sound? = null
@@ -60,6 +63,7 @@ class AlertSoundPlayer @Inject constructor(
                 val currentRoute = poolRoute ?: route()
                 requestFocus(currentRoute, durationMs(it))
                 playTone(it, currentRoute)
+                schedulePoolRelease(it)
             }
         }
     }
@@ -89,7 +93,9 @@ class AlertSoundPlayer @Inject constructor(
         requestFocus(route, durationMs(sound))
         val played = id != 0 && soundPool.play(id, 1f, 1f, 1, 0, 1f) != 0
         if (!played) Log.w(TAG, "SoundPool could not play $sound on $route")
-        return played || playTone(sound, route)
+        val result = played || playTone(sound, route)
+        if (result) schedulePoolRelease(sound)
+        return result
     }
 
     /** Loads the sounds ahead of the first alert, so it is not delayed by decoding. */
@@ -101,12 +107,14 @@ class AlertSoundPlayer @Inject constructor(
     fun release() {
         handler.removeCallbacks(releaseFocus)
         handler.removeCallbacks(pendingTimeout)
+        handler.removeCallbacks(releasePoolAfterPlayback)
         pending = null
         abandonFocus()
         releasePool()
     }
 
     private fun releasePool() {
+        handler.removeCallbacks(releasePoolAfterPlayback)
         pool?.release()
         pool = null
         poolRoute = null
@@ -135,10 +143,12 @@ class AlertSoundPlayer @Inject constructor(
                         pending = null
                         handler.removeCallbacks(pendingTimeout)
                         requestFocus(route, durationMs(waiting))
-                        if (soundPool.play(loadedSampleId, 1f, 1f, 1, 0, 1f) == 0) {
+                        val played = soundPool.play(loadedSampleId, 1f, 1f, 1, 0, 1f) != 0
+                        if (!played) {
                             Log.w(TAG, "SoundPool could not play loaded $waiting sample on $route")
                             playTone(waiting, route)
                         }
+                        schedulePoolRelease(waiting)
                     }
                 }
                 pool = created
@@ -146,6 +156,11 @@ class AlertSoundPlayer @Inject constructor(
                 faultId = created.load(context, R.raw.alert_fault, 1)
                 attentionId = created.load(context, R.raw.alert_attention, 1)
             }
+    }
+
+    private fun schedulePoolRelease(sound: AlertPresentation.Sound) {
+        handler.removeCallbacks(releasePoolAfterPlayback)
+        handler.postDelayed(releasePoolAfterPlayback, durationMs(sound) + FOCUS_TAIL_MS)
     }
 
     private fun playTone(sound: AlertPresentation.Sound, route: AlertSoundRoute): Boolean = runCatching {
