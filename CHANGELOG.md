@@ -2,6 +2,19 @@
 
 All notable changes to TPMS Monitor. Versions follow the release tags (`vX.Y.Z`).
 
+## [1.1.6-beta.2] - 2026-12-04
+
+### Alerts and audio
+- Restored separate alert sounds: yellow Attention banners use their dedicated signal, while red Fault alerts retain the fault signal.
+- Restored severity-specific fallback tones and playback durations.
+- Recreate and reload the SoundPool after each alert to avoid corrupted playback on head units after repeated alerts.
+- Kept the «Без звуку» option and visual warnings unchanged.
+
+### DUDU compatibility
+- Verified repeated alert playback on a DUDU head unit: consecutive banner sounds remain clear without toggling sound settings.
+
+---
+
 ## [1.1.6-beta.1] - 2026-12-03
 
 ### TPMS and sensor status
@@ -47,7 +60,7 @@ All notable changes to TPMS Monitor. Versions follow the release tags (`vX.Y.Z`)
 - System check (service, battery, notifications, Teyes steps) on its own screen.
 
 ### Alerts
-- Attention banners now use the same proven fault sound tested when selecting the audio route; a new «Без звуку» route silences all alert tones while preserving visual warnings.
+- Attention and Fault alerts use separate dedicated sounds; the «Без звуку» route silences all alert tones while preserving visual warnings.
 - Two alert levels: **Attention** (deviation, you can drive on — yellow) and **Fault** (do not drive — red). Fault: pressure below 65 % of the recommended, fast pressure loss (leak flag, −0.3 bar in 10 min, 0.4 bar below the other wheel of the axle), tyre at 100 °C (overheat limit + 15 °C), sensor lost, monitoring not working.
 - Fault: a red window over any app (navigation, music, FrontApp) with the wheel, values and what to do, and a signal every 30 s until «Got it»; afterwards it comes back after a reminder interval (1–30 min, default 5). Worsening rings at once.
 - Attention: a yellow banner with a short chime, once per alert type; «Mute 30 min» applies to attention only.
